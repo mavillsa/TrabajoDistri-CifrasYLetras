@@ -24,6 +24,10 @@ public class Cliente {
 					System.out.println("Introduce tu palabra usando el máximo de letras una sola vez");
 					String palabra = sc.nextLine();
 					pw.println("PALABRA " + palabra);
+				} else if (linea.startsWith("CIFRAS")) {
+				    System.out.println("Introduce el número al que has llegado");
+				    String numero = sc.nextLine();
+				    pw.println("NUMERO " + numero);       
 				}
 				linea = br.readLine();
 			}
