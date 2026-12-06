@@ -6,8 +6,10 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.CyclicBarrier;
 
 public class Partida implements Runnable {
 	private List<Socket> l;
@@ -121,22 +123,45 @@ public class Partida implements Runnable {
 		List<String> listapalabras = new ArrayList<>();
 		List<Integer> listapuntos = new ArrayList<>();
 		List<String> listaresultado = new ArrayList<>();
-		
+		CyclicBarrier barrera = new CyclicBarrier(lbr.size());
+		List<String> orden = Collections.synchronizedList(new ArrayList<>());
+		List<LeerRespuesta> tareas = new ArrayList<>();
+		List<Thread> hilos = new ArrayList<>();
+
 		for(int k =0; k<lpw.size(); k++) {
-			lpw.get(k).println("LETRAS " + letras);
+			LeerRespuesta t = new LeerRespuesta(lbr.get(k), lpw.get(k), listanombres.get(k), "LETRAS " + letras, barrera, orden);
+			Thread h = new Thread(t);
+			h.start();
+			tareas.add(t);
+			hilos.add(h);
+		}
+		for(int k =0; k<hilos.size(); k++) {
+			try {
+				hilos.get(k).join();
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
 		}
 		for(int i = 0; i< lbr.size(); i++) {
-			String palabra = lbr.get(i).readLine().substring(8);
+			String respuesta = tareas.get(i).getRespuesta();
+			String palabra = "";
+			if(respuesta.startsWith("PALABRA ")) {
+				palabra = respuesta.substring(8);
+			}
 			if(compruebaPalabra(palabra, letras)) {
 				listapalabras.add(palabra);
 			}else {
 				listapalabras.add("");
 				lpw.get(i).println("Palabra erronea");
 			}
-				
+
 		}
 		for(int i = 0; i< lbr.size(); i++) {
-			listapuntos.add(listapalabras.get(i).length());
+			int puntos = listapalabras.get(i).length();
+			if(!orden.isEmpty() && orden.get(0).equals(listanombres.get(i)) && puntos > 0) {
+				puntos++;
+			}
+			listapuntos.add(puntos);
 		}
 		for(int k =0; k<lpw.size(); k++) {
 			listaresultado.add(listanombres.get(k) + ":" + listapalabras.get(k) + ":" + listapuntos.get(k));
@@ -148,24 +173,47 @@ public class Partida implements Runnable {
 	return listapuntos;
 	}
 	public List<Integer> rondaCifras(List<BufferedReader> lbr, List<PrintWriter> lpw, List<String> listanombres) throws IOException{
-		
-		
+
+
 		int[] cifras = generaNumeros();
 		List<Integer> listanumeros = new ArrayList<>();
 		List<String> listacifras = new ArrayList<>();
 		List<Integer> listapuntos = new ArrayList<>();
 		List<String> listaresultado = new ArrayList<>();
-		
+		CyclicBarrier barrera = new CyclicBarrier(lbr.size());
+		List<String> orden = Collections.synchronizedList(new ArrayList<>());
+		List<LeerRespuesta> tareas = new ArrayList<>();
+		List<Thread> hilos = new ArrayList<>();
+
 		for (int i =0; i<cifras.length-1; i++) {
 				listacifras.add(String.valueOf(cifras[i]));
 		}
 		Integer obj = cifras[cifras.length-1];
 		for(int k =0; k<lpw.size(); k++) {
-			lpw.get(k).println("CIFRAS "  + String.join(",", listacifras) + " OBJETIVO " + obj);
+			LeerRespuesta t = new LeerRespuesta(lbr.get(k), lpw.get(k), listanombres.get(k), "CIFRAS "  + String.join(",", listacifras) + " OBJETIVO " + obj, barrera, orden);
+			Thread h = new Thread(t);
+			h.start();
+			tareas.add(t);
+			hilos.add(h);
+		}
+		for(int k =0; k<hilos.size(); k++) {
+			try {
+				hilos.get(k).join();
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
 		}
 		for (int i = 0; i < lbr.size(); i++) {
-			String numero = lbr.get(i).readLine().substring(7);
-			int num = Integer.parseInt(numero);
+			String respuesta = tareas.get(i).getRespuesta();
+			int num = 0;
+			if(respuesta.startsWith("NUMERO ")) {
+				try {
+					num = Integer.parseInt(respuesta.substring(7).trim());
+				} catch (NumberFormatException e) {
+					num = 0;
+					lpw.get(i).println("Numero erroneo");
+				}
+			}
 			listanumeros.add(num);                 
 
 			int distancia = Math.abs(obj - num);
@@ -177,6 +225,9 @@ public class Partida implements Runnable {
 			} else if (distancia <= 10) {
 			     puntos = 5;
 			}
+			if(!orden.isEmpty() && orden.get(0).equals(listanombres.get(i)) && puntos > 0) {
+				puntos++;
+			}
 			listapuntos.add(puntos);               
 		}
 		for(int k =0; k<lpw.size(); k++) {
@@ -187,6 +238,6 @@ public class Partida implements Runnable {
 			lpw.get(k).println("RESULTADO " + resultado);
 		}
 		return listapuntos;
-		
+
 	}
 }
