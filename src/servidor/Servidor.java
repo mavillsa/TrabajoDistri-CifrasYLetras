@@ -15,7 +15,7 @@ public class Servidor {
 		int puerto = 6666;
 		ExecutorService pool = Executors.newCachedThreadPool();
 		try(ServerSocket ss = new ServerSocket(puerto)){
-			
+			Partida.cargaDiccionario();
 			while(true) {
 				List<Socket> lista = new ArrayList<>();
 				for(int i=0; i<N; i++) {

@@ -1,18 +1,22 @@
 package servidor;
 
 import java.io.BufferedReader;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.CyclicBarrier;
 
 public class Partida implements Runnable {
 	private List<Socket> l;
+	private static Set<String> diccionario = null;
 	public Partida(List<Socket> s) {
 		this.l=s;
 	}
@@ -148,11 +152,14 @@ public class Partida implements Runnable {
 			if(respuesta.startsWith("PALABRA ")) {
 				palabra = respuesta.substring(8);
 			}
-			if(compruebaPalabra(palabra, letras)) {
-				listapalabras.add(palabra);
-			}else {
+			if(!compruebaPalabra(palabra, letras)) {
 				listapalabras.add("");
 				lpw.get(i).println("Palabra erronea");
+			}else if(!existePalabra(palabra)) {
+				listapalabras.add("");
+				lpw.get(i).println("La palabra " + palabra + " no existe");
+			}else {
+				listapalabras.add(palabra);
 			}
 
 		}
@@ -239,5 +246,30 @@ public class Partida implements Runnable {
 		}
 		return listapuntos;
 
+	}
+	public static synchronized Set<String> cargaDiccionario() {
+		if(diccionario == null) {
+			diccionario = new HashSet<>();
+			try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream("palabras.txt")))) {
+				String linea;
+				while((linea = br.readLine()) != null) {
+					diccionario.add(linea.trim());
+				}
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+			System.out.println("Diccionario cargado: " + diccionario.size() + " palabras");
+		}
+		return diccionario;
+	}
+
+	public String quitaTildes(String palabra) {
+		palabra = palabra.toLowerCase();
+		palabra = palabra.replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("ü", "u");
+		return palabra;
+	}
+
+	public boolean existePalabra(String palabra) {
+		return cargaDiccionario().contains(quitaTildes(palabra));
 	}
 }
