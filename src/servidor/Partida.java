@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -77,9 +78,10 @@ public class Partida implements Runnable {
 	        }
 	    }
 	}
+	// Genera 4 vocales y 5 consonantes al azar separadas por comas
 	public String generaLetras() {
 		String vocales = "AEIOU";
-		String consonantes = "BCDFGHJLMNPQRSTVZ"; //He quitado algunas para facilitar el juego 
+		String consonantes = "BCDFGHJLMNÑPQRSTVZ"; //He quitado algunas para facilitar el juego 
 		List<String> lista = new ArrayList<>();
 		Random r = new Random();
 		for (int i = 0; i<4; i++) {
@@ -98,6 +100,7 @@ public class Partida implements Runnable {
 		}
 		return letras;
 	}
+	// Comprueba que la palabra se forma con las letras dadas usando cada una una sola vez
 	public Boolean compruebaPalabra(String palabra, String letras) {
 		String[] listaletras;
 		listaletras = letras.split(",");
@@ -117,6 +120,7 @@ public class Partida implements Runnable {
 		}
 		return true;
 	}
+	// Genera 6 números al azar y el objetivo (en la última posición)
 	public int[] generaNumeros() {
 		int[] listaNum = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25, 50, 75, 100};
 		Random r = new Random();
@@ -134,6 +138,7 @@ public class Partida implements Runnable {
 		lista[listaFin.size()]=objetivo;
 		return lista;
 	}
+	// Juega la ronda de letras a la vez para todos y devuelve los puntos de cada jugador
 	public List<Integer> rondaLetras(List<BufferedReader> lbr, List<PrintWriter> lpw, List<String> listanombres) throws IOException{
 		String letras = generaLetras();
 		List<String> listapalabras = new ArrayList<>();
@@ -191,6 +196,7 @@ public class Partida implements Runnable {
 		}
 	return listapuntos;
 	}
+	// Juega la ronda de cifras a la vez para todos, calcula la solución en paralelo y devuelve los puntos
 	public List<Integer> rondaCifras(List<BufferedReader> lbr, List<PrintWriter> lpw, List<String> listanombres) throws IOException{
 
 
@@ -269,10 +275,11 @@ public class Partida implements Runnable {
 		return listapuntos;
 
 	}
+	// Carga el diccionario una sola vez, compartido por todas las partidas
 	public static synchronized Set<String> cargaDiccionario() {
 		if(diccionario == null) {
 			diccionario = new HashSet<>();
-			try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream("palabras.txt")))) {
+			try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream("palabras.txt"), StandardCharsets.UTF_8))){
 				String linea;
 				while((linea = br.readLine()) != null) {
 					diccionario.add(linea.trim());
@@ -284,17 +291,17 @@ public class Partida implements Runnable {
 		}
 		return diccionario;
 	}
-
+	// Pasa la palabra a minúsculas y le quita las tildes
 	public String quitaTildes(String palabra) {
 		palabra = palabra.toLowerCase();
 		palabra = palabra.replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("ü", "u");
 		return palabra;
 	}
-
+	// Comprueba si la palabra existe en el diccionario
 	public boolean existePalabra(String palabra) {
 		return cargaDiccionario().contains(quitaTildes(palabra));
 	}
-
+	// Recoge los resultados de los hilos del solucionador y se queda con el más cercano al objetivo
 	public Solucion mejorSolucion(List<Future<Solucion>> futuros, int[] cifras, int obj) {
 		Solucion mejor = new Solucion(cifras[0], String.valueOf(cifras[0]));
 		for(int i = 0; i < 6; i++) {

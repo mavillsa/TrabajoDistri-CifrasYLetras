@@ -14,6 +14,8 @@ public class Servidor {
 		int N = 2; //son los jugadores por partida
 		int puerto = 6666;
 		ExecutorService pool = Executors.newCachedThreadPool();
+		Thread web = new Thread(new ServidorWeb(8080));
+		web.start();
 		try(ServerSocket ss = new ServerSocket(puerto)){
 			Partida.cargaDiccionario();
 			while(true) {

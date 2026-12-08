@@ -8,7 +8,7 @@ import java.net.Socket;
 import java.util.Scanner;
 
 public class Cliente {
-
+	// Se conecta al servidor, muestra los mensajes y envía la palabra y el número del jugador
 	public static void main(String[] args) {
 		Scanner sc = new Scanner(System.in);
 		try(Socket s = new Socket("localhost", 6666);

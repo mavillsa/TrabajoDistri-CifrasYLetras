@@ -18,7 +18,7 @@ public class BuscaSolucion implements Callable<Solucion> {
 		this.j = j;
 		this.objetivo = objetivo;
 	}
-
+	// Busca la mejor cuenta que empieza por la pareja de números (i, j)
 	public Solucion call() {
 		List<Integer> nums = new ArrayList<>();
 		List<String> exprs = new ArrayList<>();
@@ -32,7 +32,7 @@ public class BuscaSolucion implements Callable<Solucion> {
 		combina(nums, exprs, i, j);
 		return new Solucion(mejorValor, mejorExpresion);
 	}
-
+	// Actualiza la mejor solución y sigue probando todas las parejas que quedan
 	private void busca(List<Integer> nums, List<String> exprs) {
 		for(int k = 0; k < nums.size(); k++) {
 			if(Math.abs(objetivo - nums.get(k)) < Math.abs(objetivo - mejorValor)) {
@@ -49,7 +49,7 @@ public class BuscaSolucion implements Callable<Solucion> {
 			}
 		}
 	}
-
+	// Prueba + - x / con dos números y sigue buscando con el resultado
 	private void combina(List<Integer> nums, List<String> exprs, int p, int q) {
 		int a = nums.get(p);
 		int b = nums.get(q);

@@ -24,6 +24,7 @@ public class LeerRespuesta implements Runnable {
         this.orden = orden;
         this.mensaje = mensaje;
     }
+    // Espera en la barrera, manda la ronda al jugador y guarda su respuesta y su orden de llegada
     public void run() {
         try {
             barrera.await();                 
@@ -37,6 +38,7 @@ public class LeerRespuesta implements Runnable {
             e.printStackTrace();
         }
     }
+    // Devuelve la respuesta del jugador
     public String getRespuesta() {
         return respuesta;
     }
