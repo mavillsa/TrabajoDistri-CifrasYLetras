@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<ranking>
+    <jugador nombre="Hola">
+        <partidas>1</partidas>
+        <ganadas>0</ganadas>
+        <puntos>0</puntos>
+    </jugador>
+    <jugador nombre="Jesus">
+        <partidas>1</partidas>
+        <ganadas>0</ganadas>
+        <puntos>0</puntos>
+    </jugador>
+    <jugador nombre="Manu">
+        <partidas>1</partidas>
+        <ganadas>0</ganadas>
+        <puntos>4</puntos>
+    </jugador>
+    <jugador nombre="Marta">
+        <partidas>1</partidas>
+        <ganadas>1</ganadas>
+        <puntos>5</puntos>
+    </jugador>
+</ranking>
