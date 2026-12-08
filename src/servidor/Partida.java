@@ -13,6 +13,10 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class Partida implements Runnable {
 	private List<Socket> l;
@@ -43,14 +47,22 @@ public class Partida implements Runnable {
 	        List<Integer> puntosCifras = rondaCifras(lbr, lpw, listanombres);
 
 	        List<String> totales = new ArrayList<>();
+	        List<Integer> listatotales = new ArrayList<>();
 	        for (int i = 0; i < listanombres.size(); i++) {
 	            int total = puntosLetras.get(i) + puntosCifras.get(i);
 	            totales.add(listanombres.get(i) + ":" + total);
+	            listatotales.add(total);
 	        }
 
 	        String fin = String.join(" ", totales);
 	        for (int k = 0; k < lpw.size(); k++) {
 	            lpw.get(k).println("FINPARTIDA " + fin);
+	        }
+
+	        Ranking.actualizaRanking(listanombres, listatotales);
+	        String ranking = String.join(" ", Ranking.leeRanking());
+	        for (int k = 0; k < lpw.size(); k++) {
+	            lpw.get(k).println("RANKING " + ranking);
 	        }
 
 	    } catch (IOException e) {
@@ -196,6 +208,13 @@ public class Partida implements Runnable {
 				listacifras.add(String.valueOf(cifras[i]));
 		}
 		Integer obj = cifras[cifras.length-1];
+		ExecutorService poolSolucion = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+		List<Future<Solucion>> futuros = new ArrayList<>();
+		for(int i = 0; i < 6; i++) {
+			for(int j = i + 1; j < 6; j++) {
+				futuros.add(poolSolucion.submit(new BuscaSolucion(cifras, i, j, obj)));
+			}
+		}
 		for(int k =0; k<lpw.size(); k++) {
 			LeerRespuesta t = new LeerRespuesta(lbr.get(k), lpw.get(k), listanombres.get(k), "CIFRAS "  + String.join(",", listacifras) + " OBJETIVO " + obj, barrera, orden);
 			Thread h = new Thread(t);
@@ -241,8 +260,11 @@ public class Partida implements Runnable {
 			listaresultado.add(listanombres.get(k) + ":" + listanumeros.get(k) + ":" + listapuntos.get(k));
 		}
 		String resultado = String.join(" ", listaresultado);
+		Solucion mejor = mejorSolucion(futuros, cifras, obj);
+		poolSolucion.shutdown();
 		for(int k =0; k<lpw.size(); k++) {
 			lpw.get(k).println("RESULTADO " + resultado);
+			lpw.get(k).println("SOLUCION " + mejor.getValor() + " = " + mejor.getExpresion());
 		}
 		return listapuntos;
 
@@ -271,5 +293,25 @@ public class Partida implements Runnable {
 
 	public boolean existePalabra(String palabra) {
 		return cargaDiccionario().contains(quitaTildes(palabra));
+	}
+
+	public Solucion mejorSolucion(List<Future<Solucion>> futuros, int[] cifras, int obj) {
+		Solucion mejor = new Solucion(cifras[0], String.valueOf(cifras[0]));
+		for(int i = 0; i < 6; i++) {
+			if(Math.abs(obj - cifras[i]) < Math.abs(obj - mejor.getValor())) {
+				mejor = new Solucion(cifras[i], String.valueOf(cifras[i]));
+			}
+		}
+		for(int k = 0; k < futuros.size(); k++) {
+			try {
+				Solucion s = futuros.get(k).get();
+				if(Math.abs(obj - s.getValor()) < Math.abs(obj - mejor.getValor())) {
+					mejor = s;
+				}
+			} catch (InterruptedException | ExecutionException e) {
+				e.printStackTrace();
+			}
+		}
+		return mejor;
 	}
 }
