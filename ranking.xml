@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<ranking>
+    <jugador nombre="Pedro">
+        <partidas>1</partidas>
+        <ganadas>0</ganadas>
+        <puntos>0</puntos>
+    </jugador>
+    <jugador nombre="Manuel">
+        <partidas>1</partidas>
+        <ganadas>0</ganadas>
+        <puntos>0</puntos>
+    </jugador>
+</ranking>
